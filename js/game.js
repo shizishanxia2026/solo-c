@@ -1,20 +1,6 @@
 let game = null;
 let gameManager = null;
 
-const GAME_CONFIG = {
-    width: 960,
-    height: 640,
-    backgroundColor: '#1a1a2e',
-    physics: {
-        default: 'arcade',
-        arcade: {
-            gravity: { y: 0 },
-            debug: false
-        }
-    },
-    scene: [BootScene, MenuScene, GameScene, GameOverScene, VictoryScene]
-};
-
 class GameManager {
     constructor() {
         this.gameData = {
@@ -129,7 +115,21 @@ class GameManager {
     }
     
     initGame() {
-        game = new Phaser.Game(GAME_CONFIG);
+        const gameConfig = {
+            width: 960,
+            height: 640,
+            backgroundColor: '#1a1a2e',
+            parent: 'game-over',
+            physics: {
+                default: 'arcade',
+                arcade: {
+                    gravity: { y: 300 },
+                    debug: false
+                }
+            },
+            scene: [BootScene, MenuScene, GameScene, GameOverScene, VictoryScene]
+        };
+        game = new Phaser.Game(gameConfig);
     }
     
     destroy() {
@@ -417,6 +417,8 @@ class GameScene extends Phaser.Scene {
         this.tntPickupTimer = null;
         
         this.levelConfig = null;
+        
+        this.keys = {};
     }
     
     init() {
@@ -570,16 +572,16 @@ class GameScene extends Phaser.Scene {
     createInput() {
         this.cursors1 = this.input.keyboard.createCursorKeys();
         
-        this.cursors2 = {
-            up: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W),
-            down: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S),
-            left: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A),
-            right: this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D)
-        };
+        this.keys.W = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.W);
+        this.keys.A = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.A);
+        this.keys.S = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.S);
+        this.keys.D = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.D);
+        this.keys.I = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.I);
+        this.keys.J = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.J);
+        this.keys.K = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.K);
+        this.keys.L = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.L);
         
         this.throwKey = this.input.keyboard.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE);
-        
-        this.arrows = this.input.keyboard.createCursorKeys();
     }
     
     createCollisions() {
@@ -870,17 +872,17 @@ class GameScene extends Phaser.Scene {
         
         let velocityX = 0;
         
-        if (this.cursors1.left.isDown || this.cursors2.left.isDown) {
+        if (this.cursors1.left.isDown || this.keys.A.isDown) {
             velocityX = -speed;
             this.player1.setData('facing', 'left');
             this.player1.setFlipX(true);
-        } else if (this.cursors1.right.isDown || this.cursors2.right.isDown) {
+        } else if (this.cursors1.right.isDown || this.keys.D.isDown) {
             velocityX = speed;
             this.player1.setData('facing', 'right');
             this.player1.setFlipX(false);
         }
         
-        if ((this.cursors1.up.isDown || this.cursors2.up.isDown) && this.player1.body.touching.down) {
+        if ((this.cursors1.up.isDown || this.keys.W.isDown) && this.player1.body.touching.down) {
             this.player1.setVelocityY(jumpSpeed);
         }
         
@@ -893,22 +895,17 @@ class GameScene extends Phaser.Scene {
         
         let velocityX = 0;
         
-        const keyA = this.input.keyboard.addKey('A');
-        const keyD = this.input.keyboard.addKey('D');
-        const keyW = this.input.keyboard.addKey('W');
-        const keyS = this.input.keyboard.addKey('S');
-        
-        if (keyA.isDown) {
+        if (this.keys.J.isDown) {
             velocityX = -speed;
             this.player2.setData('facing', 'left');
             this.player2.setFlipX(true);
-        } else if (keyD.isDown) {
+        } else if (this.keys.L.isDown) {
             velocityX = speed;
             this.player2.setData('facing', 'right');
             this.player2.setFlipX(false);
         }
         
-        if (keyW.isDown && this.player2.body.touching.down) {
+        if (this.keys.I.isDown && this.player2.body.touching.down) {
             this.player2.setVelocityY(jumpSpeed);
         }
         
@@ -923,7 +920,6 @@ class GameScene extends Phaser.Scene {
                 ghost.x, ghost.y, this.player2.x, this.player2.y
             ) ? this.player1 : this.player2;
             
-            const angle = Phaser.Math.Angle.Between(ghost.x, ghost.y, targetPlayer.x, targetPlayer.y);
             ghost.setRotation(0);
             
             if (ghost.x < targetPlayer.x) {
