@@ -148,13 +148,16 @@ class BootScene extends Phaser.Scene {
     }
     
     preload() {
-        this.load.image('enderman', this.generateEndermanTexture());
-        this.load.image('player', this.generatePlayerTexture());
-        this.load.image('cake', this.generateCakeTexture());
-        this.load.image('tnt', this.generateTNTTexture());
-        this.load.image('ghost', this.generateGhostTexture());
-        this.load.image('explosion', this.generateExplosionTexture());
-        this.load.image('ground', this.generateGroundTexture());
+    }
+    
+    createTextures() {
+        this.textures.addBase64('enderman', this.generateEndermanTexture());
+        this.textures.addBase64('player', this.generatePlayerTexture());
+        this.textures.addBase64('cake', this.generateCakeTexture());
+        this.textures.addBase64('tnt', this.generateTNTTexture());
+        this.textures.addBase64('ghost', this.generateGhostTexture());
+        this.textures.addBase64('explosion', this.generateExplosionTexture());
+        this.textures.addBase64('ground', this.generateGroundTexture());
     }
     
     generateEndermanTexture() {
@@ -376,6 +379,7 @@ class BootScene extends Phaser.Scene {
     }
     
     create() {
+        this.createTextures();
         this.scene.start('MenuScene');
     }
 }
